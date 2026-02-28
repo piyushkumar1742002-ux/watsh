@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Call | Peer-to-Peer Secure Messenger</title>
+    <!-- External Libraries -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b141a;
+            --sidebar: #111b21;
+            --primary: #008069;
+            --accent: #00a884;
+            --text: #e9edef;
+            --text-dim: #8696a0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Setup Card */
+        #setup-screen {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #004d40, #0b141a);
+        }
+
+        .setup-card {
+            background: var(--sidebar);
+            padding: 3rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+        }
+
+        .logo-box {
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .setup-card h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .setup-card p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .input-section {
+            text-align: left;
+            margin: 2rem 0;
+        }
+
+        .input-section label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .input-section input {
+            width: 100%;
+            background: #202c33;
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .big-action-btn {
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .big-action-btn:hover {
+            background-color: #06cf9c;
+            transform: scale(1.02);
+        }
+
+        .status-indicator {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        /* Main Layout */
+        #main-screen {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 350px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-section {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--sidebar);
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .id-display {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+
+        .id-display:hover {
+            color: white;
+        }
+
+        .conn-box {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .conn-box h4 {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-row input {
+            flex: 1;
+            background: #202c33;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        .search-row button {
+            background: var(--accent);
+            border: none;
+            width: 45px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0b141a;
+        }
+
+        .welcome-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .big-icon {
+            width: 100px;
+            height: 100px;
+            color: var(--accent);
+            opacity: 0.2;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-box h2 {
+            font-weight: 300;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .welcome-box p {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+
+        .share-btn {
+            background: var(--accent);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            background: var(--sidebar);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .friend-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            background-opacity: 0.1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .msg-bubble {
+            max-width: 65%;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .msg-bubble.sent {
+            align-self: flex-end;
+            background: #005c4b;
+        }
+
+        .msg-bubble.received {
+            align-self: flex-start;
+            background: #202c33;
+        }
+
+        .chat-input-row {
+            background: var(--sidebar);
+            padding: 0.5rem 1rem;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            background: #2a3942;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 20px;
+            color: white;
+            outline: none;
+        }
+
+        .chat-input-row button {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+        }
+
+        .call-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* Video Overlay */
+        #video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: black;
+            z-index: 1000;
+        }
+
+        #remote-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #local-video {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 180px;
+            height: 250px;
+            background: #333;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+        }
+
+        .call-ui {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .call-control {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hangup {
+            background: #ea4335 !important;
+        }
+
+        /* Ringing Modal */
+        #ringing-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .ring-card {
+            background: var(--sidebar);
+            padding: 3rem;
+            border-radius: 24px;
+            text-align: center;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .ring-actions {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .ring-actions button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .reject {
+            background: #ea4335;
+        }
+
+        .accept {
+            background: #00a884;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="active-screen">
+        <div class="setup-card">
+            <div class="logo-box">
+                <i data-lucide="shield" class="logo-icon"></i>
+                <h1>Nexus Real</h1>
+                <p>Private Peer-to-Peer Communication</p>
+            </div>
+
+            <div class="input-section">
+                <label>Write Your Name</label>
+                <input type="text" id="my-name" placeholder="Enter your name..." autocomplete="off">
+                <button id="start-btn" class="big-action-btn">
+                    <span>GO ONLINE</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="setup-status" class="status-indicator">Wait for internet...</div>
+        </div>
+    </div>
+
+    <!-- Main Messenger Screen -->
+    <div id="main-screen" class="hidden">
+        <aside class="sidebar">
+            <div class="profile-section">
+                <div class="avatar" id="my-avatar">U</div>
+                <div class="info">
+                    <h3 id="display-name">My Name</h3>
+                    <div class="id-display" onclick="copyMyID()">
+                        <span>ID: <strong id="my-peer-id">Connecting...</strong></span>
+                        <i data-lucide="copy"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="conn-box">
+                <h4>CONNECT WITH FRIEND</h4>
+                <div class="search-row">
+                    <input type="text" id="friend-id" placeholder="Paste Friend's ID here...">
+                    <button id="connect-btn"><i data-lucide="user-plus"></i></button>
+                </div>
+            </div>
+
+            <div class="contacts-list" id="contacts">
+                <div class="empty-list" style="padding: 20px; text-align: center; color: #8696a0;">No Active Friends
+                </div>
+            </div>
+        </aside>
+
+        <main class="chat-area">
+            <div id="no-chat" class="welcome-box">
+                <i data-lucide="message-square" class="big-icon"></i>
+                <h2>Ready for Secure Chat?</h2>
+                <p>Share your ID with your friend and start video calling.</p>
+                <button class="share-btn" onclick="copyMyID()">COPY MY ID</button>
+            </div>
+
+            <div id="active-chat" class="chat-container hidden">
+                <header class="chat-header">
+                    <div class="friend-profile">
+                        <div class="avatar small" id="chat-avatar"
+                            style="width: 35px; height: 35px; border-radius: 50%; background: #008069; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                            F</div>
+                        <h4 id="chat-name" style="margin-left: 10px;">Friend Name</h4>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="call-btn" id="start-video"><i data-lucide="video"></i></button>
+                        <button class="icon-btn"
+                            style="background: none; border: none; color: #00a884; margin-left: 15px; cursor: pointer;"><i
+                                data-lucide="phone"></i></button>
+                    </div>
+                </header>
+
+                <div class="chat-messages" id="messages"></div>
+
+                <div class="chat-input-row">
+                    <input type="text" id="msg-input" placeholder="Type a message...">
+                    <button id="send-btn" style="background: none; border: none; color: #00a884; cursor: pointer;"><i
+                            data-lucide="send"></i></button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Video Calling Overlay -->
+    <div id="video-overlay" class="hidden">
+        <video id="remote-video" autoplay playsinline></video>
+        <video id="local-video" autoplay playsinline muted></video>
+
+        <div class="call-ui">
+            <button class="call-control mute"><i data-lucide="mic"></i></button>
+            <button class="call-control hangup" id="end-call"><i data-lucide="phone-off"></i></button>
+            <button class="call-control cam"><i data-lucide="video"></i></button>
+        </div>
+    </div>
+
+    <!-- Ringing Modal -->
+    <div id="ringing-modal" class="hidden">
+        <div class="ring-card">
+            <div class="avatar large" id="caller-avatar"
+                style="width: 80px; height: 80px; background: #00a884; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 20px;">
+                ?</div>
+            <h2 id="caller-name">Someone is calling...</h2>
+            <div class="ring-actions">
+                <button id="reject-call" class="reject"><i data-lucide="x"></i></button>
+                <button id="accept-call" class="accept"><i data-lucide="check"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let myPeer = null;
+        let currentConn = null;
+        let currentCall = null;
+        let myStream = null;
+        let friendName = "Friend";
+
+        // UI Elements
+        const setupScreen = document.getElementById('setup-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const setupStatus = document.getElementById('setup-status');
+        const myNameInput = document.getElementById('my-name');
+        const startBtn = document.getElementById('start-btn');
+        const myPeerIdDisplay = document.getElementById('my-peer-id');
+        const myAvatar = document.getElementById('my-avatar');
+        const friendIdInput = document.getElementById('friend-id');
+        const connectBtn = document.getElementById('connect-btn');
+        const activeChat = document.getElementById('active-chat');
+        const noChat = document.getElementById('no-chat');
+        const messagesContainer = document.getElementById('messages');
+        const msgInput = document.getElementById('msg-input');
+        const sendBtn = document.getElementById('send-btn');
+        const videoOverlay = document.getElementById('video-overlay');
+        const localVideo = document.getElementById('local-video');
+        const remoteVideo = document.getElementById('remote-video');
+        const ringingModal = document.getElementById('ringing-modal');
+        const callerNameDisplay = document.getElementById('caller-name');
+
+        // 1. Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 2. Start Project Connection
+        startBtn.addEventListener('click', () => {
+            const name = myNameInput.value.trim();
+            if (!name) {
+                alert("Enter your name first!");
+                return;
+            }
+
+            setupStatus.innerText = "Connecting to Secure Network...";
+
+            // Initialize PeerJS with a broader list of STUN servers
+            myPeer = new Peer(null, {
+                debug: 2,
+                config: {
+                    'iceServers': [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' },
+                        { urls: 'stun:stun3.l.google.com:19302' },
+                        { urls: 'stun:stun4.l.google.com:19302' },
+                        { urls: 'stun:stun.services.mozilla.com' },
+                        { urls: 'stun:stun.ekiga.net' },
+                        { urls: 'stun:stun.ideasip.com' },
+                        { urls: 'stun:stun.schlund.de' },
+                        { urls: 'stun:stun.voiparound.com' },
+                        { urls: 'stun:stun.voipbuster.com' },
+                        { urls: 'stun:stun.voipstunt.com' }
+                    ],
+                    'sdpSemantics': 'unified-plan'
+                }
+            });
+
+            myPeer.on('open', (id) => {
+                console.log("Logged in with ID:", id);
+                myPeerIdDisplay.innerText = id;
+                document.getElementById('display-name').innerText = name;
+                myAvatar.innerText = name[0].toUpperCase();
+
+                setupScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+                setupStatus.innerText = "Online";
+            });
+
+            myPeer.on('connection', (conn) => {
+                // Handle multiple incoming connections better
+                if (currentConn) {
+                    appendMessage("System", `New contact ${conn.metadata.name} is trying to connect.`, 'system');
+                }
+                handleIncomingConnection(conn);
+            });
+
+            myPeer.on('call', (call) => {
+                handleIncomingCall(call);
+            });
+
+            myPeer.on('error', (err) => {
+                console.error("PeerJS Error:", err);
+                if (err.type === 'browser-incompatible') {
+                    alert("Your browser does not support Video Calls. Please use Chrome.");
+                } else if (err.type === 'network') {
+                    alert("Network error. Please check your internet.");
+                } else {
+                    alert("Problem: " + err.type);
+                }
+                setupStatus.innerText = "Error: " + err.type;
+            });
+        });
+
+        // 3. Friend Connection
+        connectBtn.addEventListener('click', () => {
+            const friendId = friendIdInput.value.trim();
+            if (!friendId) return;
+            if (friendId === myPeer.id) { alert("You can't connect to yourself!"); return; }
+
+            const name = document.getElementById('display-name').innerText;
+            const conn = myPeer.connect(friendId, { metadata: { name: name } });
+            handleIncomingConnection(conn);
+        });
+
+        function handleIncomingConnection(conn) {
+            currentConn = conn;
+            conn.on('open', () => {
+                noChat.classList.add('hidden');
+                activeChat.classList.remove('hidden');
+                friendName = conn.metadata ? conn.metadata.name : "Stranger";
+                document.getElementById('chat-name').innerText = friendName;
+                document.getElementById('chat-avatar').innerText = friendName[0].toUpperCase();
+                appendMessage(`System`, `You are now talking to ${friendName}`, 'system');
+            });
+            conn.on('data', (data) => { if (data.type === 'chat') appendMessage(friendName, data.text, 'received'); });
+            conn.on('close', () => { appendMessage("System", "Friend disconnected.", "system"); });
+        }
+
+        // 4. Messaging
+        function appendMessage(sender, text, type) {
+            const div = document.createElement('div');
+            div.className = `msg-bubble ${type}`;
+            div.innerText = text;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        sendBtn.addEventListener('click', () => {
+            const text = msgInput.value.trim();
+            if (!text || !currentConn) return;
+            currentConn.send({ type: 'chat', text: text });
+            appendMessage("Me", text, 'sent');
+            msgInput.value = '';
+        });
+
+        msgInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendBtn.click(); });
+
+        // 5. Video Call
+        document.getElementById('start-video').addEventListener('click', async () => {
+            if (!currentConn) return;
+            try {
+                myStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                localVideo.srcObject = myStream;
+                videoOverlay.classList.remove('hidden');
+                const call = myPeer.call(currentConn.peer, myStream);
+                setupCallHandlers(call);
+            } catch (err) { alert("Microphone/Camera access denied!"); }
+        });
+
+        function handleIncomingCall(call) {
+            currentCall = call;
+            ringingModal.classList.remove('hidden');
+            callerNameDisplay.innerText = `${friendName} is calling...`;
+        }
+
+        document.getElementById('accept-call').addEventListener('click', async () => {
+            try {
+                myStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                localVideo.srcObject = myStream;
+                ringingModal.classList.add('hidden');
+                videoOverlay.classList.remove('hidden');
+                currentCall.answer(myStream);
+                setupCallHandlers(currentCall);
+            } catch (err) { alert("Camera required!"); }
+        });
+
+        document.getElementById('reject-call').addEventListener('click', () => {
+            ringingModal.classList.add('hidden');
+            if (currentCall) currentCall.close();
+        });
+
+        function setupCallHandlers(call) {
+            currentCall = call;
+            call.on('stream', (remoteStream) => { remoteVideo.srcObject = remoteStream; });
+            call.on('close', () => { closeCall(); });
+        }
+
+        function closeCall() {
+            videoOverlay.classList.add('hidden');
+            if (myStream) myStream.getTracks().forEach(track => track.stop());
+            if (currentCall) currentCall.close();
+        }
+
+        document.getElementById('end-call').addEventListener('click', closeCall);
+
+        window.copyMyID = function () {
+            const id = myPeerIdDisplay.innerText;
+            if (id === "Connecting...") return;
+            navigator.clipboard.writeText(id).then(() => alert("ID Copied!"));
+        };
+    </script>
+</body>
+
+</html>
